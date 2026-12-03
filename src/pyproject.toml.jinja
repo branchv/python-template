@@ -17,10 +17,18 @@ dev = ["prek", "pytest", "ruff", "taskipy", "ty"{%- if docs %}, "zensical"{%- en
 [tool.taskipy.tasks]
 clean = { cmd = "rm -rf .*_cache/ dist/", help = "Remove build artifacts" }
 {% if docs -%}
-docs = { cmd = "zensical serve", help = "Serve documentation"}
+docs = { cmd = "zensical serve", help = "Serve documentation" }
 {% endif -%}
 lint = { cmd = "prek run --all-files", help = "Run linters and formatters" }
 test = { cmd = "pytest", help = "Run tests" }
+
+[[tool.prek.repos]]
+repo = "local"
+hooks = [
+  { id = "ruff-format", name = "ruff-format", entry = "uv run ruff format", require_serial = true, language = "system", types = ["python"] },
+  { id = "ruff-check", name = "ruff-check", entry = "uv run ruff check", require_serial = true, language = "system", types = ["python"] },
+  { id = "ty", name = "ty", entry = "uv run ty check --fix", require_serial = true, language = "system", types = ["python"] },
+]
 
 [tool.pytest]
 testpaths = ["tests"]
@@ -34,5 +42,5 @@ environment = { python-platform = "all" }
 terminal = { output-format = "concise" }
 
 [build-system]
-requires = ["flit_core >=3.2,<4"]
+requires = ["flit_core >=3.2,<5"]
 build-backend = "flit_core.buildapi"
